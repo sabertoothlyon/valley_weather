@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ko'olau Valley Weather</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--green-deep:#1a2e1a;--green-mid:#2d5a2d;--green-light:#4a8c4a;
+--mist:#c8d8c8;--fog:#e8f0e8;--cream:#f5f2ec;--gold:#c8a84b;
+--text:#1a2e1a;--rain:#6a9ab0;
+}
+body{font-family:'Crimson Pro',Georgia,serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(74,140,74,.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(200,216,200,.15) 0%,transparent 50%);pointer-events:none;z-index:0}
+.container{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:48px 24px 80px}
+header{text-align:center;margin-bottom:56px;padding-bottom:32px;border-bottom:1px solid var(--mist)}
+.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--green-mid);margin-bottom:12px}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:300;color:var(--green-deep);font-style:italic;margin-bottom:8px}
+h1 span{font-style:normal;font-weight:600}
+.subtitle{font-size:1rem;color:var(--green-mid);font-weight:300;margin-top:8px}
+.phrase{font-family:'Crimson Pro',Georgia,serif;font-size:.95rem;font-style:italic;color:var(--gold);margin-top:10px;letter-spacing:.02em}
+.phrase-translation{font-size:.8rem;color:#7a9a7a;font-style:normal;font-family:'Space Mono',monospace;letter-spacing:.06em;margin-top:3px}
+.last-updated{font-family:'Space Mono',monospace;font-size:10px;color:#7a9a7a;margin-top:16px;letter-spacing:.1em}
+.refresh-btn{background:none;border:1px solid var(--green-light);color:var(--green-mid);font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:6px 14px;cursor:pointer;border-radius:2px;margin-top:12px;transition:all .2s}
+.refresh-btn:hover{background:var(--green-deep);color:var(--fog)}
+.valleys{display:grid;gap:28px}
+.valley-card{background:white;border:1px solid var(--mist);border-radius:4px;overflow:hidden;box-shadow:0 2px 16px rgba(26,46,26,.06);transition:box-shadow .2s;animation:fadeUp .5s ease both}
+.valley-card:hover{box-shadow:0 4px 28px rgba(26,46,26,.12)}
+.valley-card:nth-child(1){animation-delay:.05s}
+.valley-card:nth-child(2){animation-delay:.12s}
+.valley-card:nth-child(3){animation-delay:.19s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--fog);background:linear-gradient(135deg,#f8faf8 0%,white 100%)}
+.valley-name{font-size:1.5rem;font-weight:300;color:var(--green-deep);font-style:italic;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s,color .2s}
+.valley-name:hover{color:var(--green-mid);border-bottom-color:var(--green-light)}
+.valley-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--green-light);margin-top:2px}
+.current-temp{text-align:right}
+.temp-big{font-size:2.8rem;font-weight:300;color:var(--green-deep);line-height:1}
+.temp-big .deg{font-size:1.2rem;vertical-align:super;color:var(--green-mid)}
+.hawaiian-word{font-size:1.05rem;font-weight:600;color:var(--green-deep);margin-top:4px}
+.hawaiian-translation{font-size:.78rem;color:var(--green-mid);font-style:italic;font-weight:300;margin-top:1px}
+.conditions-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));border-bottom:1px solid var(--fog)}
+.cond-item{padding:14px 20px;border-right:1px solid var(--fog);text-align:center}
+.cond-item:last-child{border-right:none}
+.cond-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:#7a9a7a;margin-bottom:4px}
+.cond-value{font-size:1rem;font-weight:600;color:var(--green-deep)}
+.forecast-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));overflow-x:auto}
+.forecast-period{padding:14px 10px;text-align:center;border-right:1px solid var(--fog);min-width:70px}
+.forecast-period:last-child{border-right:none}
+.fc-name{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#7a9a7a;margin-bottom:6px}
+.fc-icon{font-size:1.5rem;margin-bottom:4px;display:block}
+.fc-temp{font-size:.9rem;font-weight:600;color:var(--green-deep)}
+.fc-precip{font-size:.7rem;color:var(--rain);margin-top:2px;font-family:'Space Mono',monospace}
+.loading-state,.error-state{padding:48px 24px;text-align:center;color:var(--green-mid);font-style:italic}
+.error-state{color:#a05050}
+.spinner{width:28px;height:28px;border:2px solid var(--mist);border-top-color:var(--green-mid);border-radius:50%;animation:spin .9s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{text-align:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--mist);font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.15em;color:#7a9a7a}
+footer a{color:var(--green-mid);text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media(max-width:500px){.card-header{flex-direction:column;align-items:flex-start;gap:12px}.current-temp{text-align:left}}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="eyebrow">Ko'olau Range · O'ahu, Hawai'i</div>
+    <h1>Valley <span>Weather</span></h1>
+    <p class="subtitle">Live conditions from NOAA National Weather Service</p>
+    <p class="phrase">Uwe ka lani, ola ka honua</p>
+    <p class="phrase-translation">When the heavens weep, the earth lives</p>
+    <p class="last-updated" id="lastUpdated">Loading…</p>
+    <button class="refresh-btn" onclick="loadAll()">↺ Refresh</button>
+  </header>
+
+  <div class="valleys" id="valleys"></div>
+
+  <footer>
+    Data sourced from <a href="https://api.weather.gov" target="_blank">api.weather.gov</a> · NOAA National Weather Service ·
+    Coordinates are approximate valley centroids
+  </footer>
+</div>
+
+<script>
+const VALLEYS = [
+  { name:"Haki'pu'u", label:"Haki'pu'u Valley", lat:21.5186, lon:-157.8382 },
+  { name:"Kualoa",    label:"Kualoa Valley",    lat:21.5145, lon:-157.8450 },
+  { name:"Ka'a'awa",  label:"Ka'a'awa Valley",  lat:21.5517, lon:-157.8460 }
+];
+
+const HAWAIIAN = {
+  thunder:     { w:"Hekili me ka uila",  t:"thunder and lightning storm" },
+  heavyRain:   { w:"Ua lani pili",       t:"torrential rain" },
+  contRain:    { w:"Ua ho'okina",        t:"continuous rain" },
+  shower:      { w:"Ua nāulu",           t:"sudden shower" },
+  lightRain:   { w:"Kilihune",           t:"fine, beloved light rain" },
+  rain:        { w:"Ua",                 t:"rain" },
+  fog:         { w:"'Ohu",              t:"cold mountain fog" },
+  mist:        { w:"Noe",               t:"gentle mist settling on the land" },
+  overcast:    { w:"Po'ipu",            t:"completely overcast sky" },
+  mostlyCloudy:{ w:"Ao nui",            t:"great cloudiness" },
+  partlyCloudy:{ w:"'Opua",            t:"puffy trade-wind clouds" },
+  sunny:       { w:"Lā mālie",          t:"calm sun" },
+  fair:        { w:"'Olu'olu",          t:"fair, gentle weather" },
+  windy:       { w:"Makani",            t:"wind" },
+};
+
+function getHaw(fc) {
+  const s = fc.toLowerCase();
+  if (s.includes('thunder'))                    return HAWAIIAN.thunder;
+  if (s.includes('heavy rain')||s.includes('heavy shower')) return HAWAIIAN.heavyRain;
+  if (s.includes('continuous rain'))            return HAWAIIAN.contRain;
+  if (s.includes('shower'))                     return HAWAIIAN.shower;
+  if (s.includes('drizzle')||s.includes('light rain')) return HAWAIIAN.lightRain;
+  if (s.includes('rain'))                       return HAWAIIAN.rain;
+  if (s.includes('fog'))                        return HAWAIIAN.fog;
+  if (s.includes('mist'))                       return HAWAIIAN.mist;
+  if (s.includes('overcast'))                   return HAWAIIAN.overcast;
+  if (s.includes('mostly cloudy'))              return HAWAIIAN.mostlyCloudy;
+  if (s.includes('partly cloudy')||s.includes('partly sunny')) return HAWAIIAN.partlyCloudy;
+  if (s.includes('sunny')||s.includes('clear')) return HAWAIIAN.sunny;
+  if (s.includes('fair'))                       return HAWAIIAN.fair;
+  if (s.includes('wind'))                       return HAWAIIAN.windy;
+  return HAWAIIAN.partlyCloudy;
+}
+
+function icon(fc) {
+  const s = fc.toLowerCase();
+  if (s.includes('thunder'))                        return '⛈️';
+  if (s.includes('rain')||s.includes('shower'))     return '🌧️';
+  if (s.includes('drizzle'))                        return '🌦️';
+  if (s.includes('fog')||s.includes('mist'))        return '🌫️';
+  if (s.includes('partly'))                         return '⛅';
+  if (s.includes('cloud')||s.includes('overcast'))  return '☁️';
+  if (s.includes('sun')||s.includes('clear')||s.includes('fair')) return '☀️';
+  if (s.includes('wind'))                           return '💨';
+  return '🌤️';
+}
+
+function shortName(name) {
+  const m={'Tonight':'Tonight','Overnight':"O'night",'Today':'Today','This Afternoon':'Aftn','This Morning':'Morn','Tomorrow':'Tmrw','Tomorrow Night':'Tmrw N'};
+  return m[name] || name.replace('Night','Ngt').substring(0,7);
+}
+
+async function fetchValley(v) {
+  const pd = await (await fetch(`https://api.weather.gov/points/${v.lat},${v.lon}`)).json();
+  const [fd, hd] = await Promise.all([
+    fetch(pd.properties.forecast).then(r=>r.json()),
+    fetch(pd.properties.forecastHourly).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]);
+  return {fd, hd};
+}
+
+function renderCard(v, fd, hd) {
+  const periods = fd.properties.periods;
+  const cur = periods[0];
+  const h = hd ? hd.properties.periods[0] : null;
+  const wind = (h ? h.windDirection+' '+h.windSpeed : cur.windDirection+' '+cur.windSpeed);
+  const humidity = h?.relativeHumidity ? h.relativeHumidity.value+'%' : '—';
+  const precip = cur.probabilityOfPrecipitation?.value != null ? cur.probabilityOfPrecipitation.value+'%' : '—';
+  const haw = getHaw(cur.shortForecast);
+  const noaaUrl = `https://forecast.weather.gov/MapClick.php?lat=${v.lat}&lon=${v.lon}`;
+
+  const strips = periods.slice(0,6).map(p => {
+    const pp = p.probabilityOfPrecipitation?.value;
+    return `<div class="forecast-period">
+      <div class="fc-name">${shortName(p.name)}</div>
+      <span class="fc-icon">${icon(p.shortForecast)}</span>
+      <div class="fc-temp">${p.temperature}°${p.temperatureUnit}</div>
+      ${pp>0?`<div class="fc-precip">💧${pp}%</div>`:''}
+    </div>`;
+  }).join('');
+
+  return `<div class="valley-card">
+    <div class="card-header">
+      <div>
+        <a class="valley-name" href="${noaaUrl}" target="_blank" rel="noopener">${v.name} ↗</a>
+        <div class="valley-label">${v.label}</div>
+      </div>
+      <div class="current-temp">
+        <div class="temp-big">${cur.temperature}<span class="deg">°${cur.temperatureUnit}</span></div>
+        <div class="hawaiian-word">${haw.w}</div>
+        <div class="hawaiian-translation">${haw.t}</div>
+      </div>
+    </div>
+    <div class="conditions-row">
+      <div class="cond-item"><div class="cond-label">Wind</div><div class="cond-value">${wind}</div></div>
+      <div class="cond-item"><div class="cond-label">Humidity</div><div class="cond-value">${humidity}</div></div>
+      <div class="cond-item"><div class="cond-label">Precip</div><div class="cond-value">${precip}</div></div>
+      <div class="cond-item"><div class="cond-label">Daytime</div><div class="cond-value">${cur.isDaytime?'Day':'Night'}</div></div>
+    </div>
+    <div class="forecast-strip">${strips}</div>
+  </div>`;
+}
+
+function renderLoading(v) {
+  return `<div class="valley-card"><div class="card-header"><div><div class="valley-name">${v.name}</div><div class="valley-label">${v.label}</div></div></div><div class="loading-state"><div class="spinner"></div>Fetching NOAA data…</div></div>`;
+}
+
+function renderError(v, msg) {
+  return `<div class="valley-card"><div class="card-header"><div><div class="valley-name">${v.name}</div><div class="valley-label">${v.label}</div></div></div><div class="error-state">⚠️ ${msg}</div></div>`;
+}
+
+async function loadAll() {
+  const el = document.getElementById('valleys');
+  document.getElementById('lastUpdated').textContent = 'Updating…';
+  el.innerHTML = VALLEYS.map(renderLoading).join('');
+  const results = await Promise.all(VALLEYS.map(async (v,i) => {
+    try { const {fd,hd} = await fetchValley(v); return {i, html:renderCard(v,fd,hd)}; }
+    catch(e) { return {i, html:renderError(v, e.message)}; }
+  }));
+  const cards = el.querySelectorAll('.valley-card');
+  results.forEach(r => { const d=document.createElement('div'); d.innerHTML=r.html; cards[r.i].replaceWith(d.firstElementChild); });
+  document.getElementById('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+}
+
+loadAll();
+</script>
+</body>
+</html>
