@@ -1,16 +1,21 @@
-# Koʻolau Valley Weather
-
-![Koʻolau Valley Weather](assets/cover.svg)
 
 
-Live NOAA forecasts for Hakipuʻu, Kualoa, and Kaʻaʻawa valleys on Oʻahu's windward coast.
+![valley_weather](assets/cover.jpg)
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+  <head>
+    <title>503 Backend.max_conn reached</title>
+  </head>
+  <body>
+    <h1>Error 503 Backend.max_conn reached</h1>
+    <p>Backend.max_conn reached</p>
+    <h3>Error 54113</h3>
+    <p>Details: cache-bur-kbur8200080-BUR 1798510372 1863748419</p>
+    <hr>
+    <p>Varnish cache server</p>
+  </body>
+</html>
 
-- Current conditions, humidity, wind, and a 6-period forecast
-- Weather named in traditional Hawaiian, from Kilihune (fine light rain) to Hekili (thunder)
-- Data from api.weather.gov
-
-Uwe ka lani, ola ka honua — when the heavens weep, the earth lives.
-
-Live: https://sabertoothlyon.github.io/valley_weather/
-
-Themes: Original, Vessel Ops, Pirate, Vice Sunset, Kualoa, and Plain — switchable in the corner picker, choice remembered on-device.
+Themes: Vessel Ops is the default; Original, Pirate, Vice Sunset, Kualoa, and Plain are selectable in the corner picker.
