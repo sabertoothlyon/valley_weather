@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+<rect width="1280" height="640" fill="#10222e"/>
+<circle cx="1080" cy="120" r="260" fill="#7ab8cc" opacity="0.14"/>
+<circle cx="140" cy="560" r="300" fill="#7ab8cc" opacity="0.10"/>
+<rect x="48" y="48" width="1184" height="544" fill="none" stroke="#7ab8cc" stroke-width="3" opacity="0.7"/>
+<text x="640" y="300" text-anchor="middle" font-family="Georgia,serif" font-size="76" fill="#e8f6ff">Koʻolau Valley Weather</text>
+<text x="640" y="370" text-anchor="middle" font-family="Verdana,sans-serif" font-size="34" fill="#7ab8cc">Hakipuʻu · Kualoa · Kaʻaʻawa</text>
+<text x="640" y="540" text-anchor="middle" font-family="Verdana,sans-serif" font-size="24" fill="#e8f6ff" opacity="0.65">sabertoothlyon.github.io/valley_weather/</text>
+</svg>
