@@ -12,3 +12,5 @@ Live NOAA forecasts for Hakipuʻu, Kualoa, and Kaʻaʻawa valleys on Oʻahu's wi
 Uwe ka lani, ola ka honua — when the heavens weep, the earth lives.
 
 Live: https://sabertoothlyon.github.io/valley_weather/
+
+Themes: Original, Vessel Ops, Pirate, Vice Sunset, Kualoa, and Plain — switchable in the corner picker, choice remembered on-device.
